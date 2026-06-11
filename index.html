@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI 통역 연습 플랫폼 - AI Interpretation Academy</title>
+  <!-- SEO Meta Tags -->
+  <meta name="description" content="AI 기반 통역 연습 플랫폼. 순차 및 동시통역 연습, 다국어 지원, AI 피드백 및 취약 표현 분석을 통해 실력을 향상하세요.">
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+  <!-- Lucide Icons for premium visual icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Chart.js for data visualization -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="app-container">
+    <!-- --- NAVIGATION HEADER --- -->
+    <header>
+      <div class="nav-wrapper">
+        <div class="logo-section" id="logo-nav">
+          <div class="logo-icon">
+            <i data-lucide="languages"></i>
+          </div>
+          <span class="logo-text">AI Interpretation Academy</span>
+        </div>
+        
+        <div class="user-nav-actions" id="nav-user-actions" style="display: none;">
+          <button class="icon-btn" id="nav-btn-analytics" title="학습 분석 및 기록">
+            <i data-lucide="bar-chart-2"></i>
+          </button>
+          <button class="icon-btn" id="nav-btn-settings" title="설정">
+            <i data-lucide="settings"></i>
+          </button>
+          <div class="nav-user-badge">
+            <span class="badge-dot"></span>
+            <span id="nav-username">학습자님</span>
+          </div>
+          <button class="btn btn-ghost" id="nav-btn-logout" style="padding: 6px 12px; font-size: 13px;">
+            로그아웃
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- --- MAIN CONTENT SCREENS --- -->
+    <main class="main-content">
+
+      <!-- 1. AUTH SCREEN (LOGIN & SIGNUP) -->
+      <section id="screen-auth" class="app-screen active">
+        <div class="auth-panel glass-panel">
+          <div class="auth-header">
+            <div class="logo-icon" style="margin: 0 auto 16px auto; width: 56px; height: 56px; font-size: 28px;">
+              <i data-lucide="mic"></i>
+            </div>
+            <h1 style="font-size: 24px; font-weight: 800; margin-bottom: 4px;">통역 연습 시작하기</h1>
+            <p class="auth-subtitle">AI 통역 파트너와 함께하는 외국어 훈련실</p>
+          </div>
+
+          <!-- Login Card -->
+          <div id="card-login">
+            <div class="form-group">
+              <label for="login-email">이메일 주소</label>
+              <input type="email" id="login-email" class="form-control" placeholder="example@email.com" required>
+            </div>
+            <div class="form-group">
+              <label for="login-password">비밀번호</label>
+              <input type="password" id="login-password" class="form-control" placeholder="비밀번호 입력" required>
+            </div>
+            <button class="btn btn-primary" id="btn-login" style="width: 100%; margin-top: 8px;">
+              로그인
+            </button>
+            <p style="margin-top: 16px; font-size: 13px; color: var(--text-secondary);">
+              계정이 없으신가요? <span class="auth-toggle-link" id="link-go-signup">회원가입</span>
+            </p>
+          </div>
+
+          <!-- Signup Card -->
+          <div id="card-signup" style="display: none;">
+            <div class="form-group">
+              <label for="signup-name">이름</label>
+              <input type="text" id="signup-name" class="form-control" placeholder="이름을 입력하세요" required>
+            </div>
+            <div class="form-group">
+              <label for="signup-email">이메일 주소</label>
+              <input type="email" id="signup-email" class="form-control" placeholder="example@email.com" required>
+            </div>
+            <div class="form-group">
+              <label for="signup-password">비밀번호</label>
+              <input type="password" id="signup-password" class="form-control" placeholder="6자리 이상 비밀번호" required>
+            </div>
+            <button class="btn btn-secondary" id="btn-signup" style="width: 100%; margin-top: 8px;">
+              가입 및 시작하기
+            </button>
+            <p style="margin-top: 16px; font-size: 13px; color: var(--text-secondary);">
+              이미 계정이 있으신가요? <span class="auth-toggle-link" id="link-go-login">로그인</span>
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. DASHBOARD SCREEN -->
+      <section id="screen-dashboard" class="app-screen">
+        <div class="dashboard-grid">
+          <!-- Left Column (Welcome & Actions) -->
+          <div style="display: flex; flex-direction: column; gap: 24px;">
+            <div class="glass-panel dashboard-hero">
+              <div class="hero-welcome">
+                <h2>반가워요, <span id="dash-user-name">학습자</span>님!</h2>
+                <p>오늘도 실전과 유사한 환경에서 통역 역량을 키워보세요. 듣고, 말하고, AI로부터 정밀 분석 피드백을 받아보세요.</p>
+                
+                <div class="stat-strip">
+                  <div class="stat-card">
+                    <div class="stat-value" id="stat-total-count">0</div>
+                    <div class="stat-label">누적 통역 연습</div>
+                  </div>
+                  <div class="stat-card">
+                    <div class="stat-value" id="stat-avg-score">0점</div>
+                    <div class="stat-label">평균 점수</div>
+                  </div>
+                  <div class="stat-card">
+                    <div class="stat-value" id="stat-streak">0일</div>
+                    <div class="stat-label">연속 학습 일수</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Start Panel -->
+            <div class="glass-panel">
+              <h3 style="font-size: 18px; margin-bottom: 8px; display: flex; align-items: center; gap: 8px;">
+                <i data-lucide="play-circle" style="color: #8b5cf6;"></i> 새로운 통역 훈련실 입장
+              </h3>
+              <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 20px;">
+                순차통역 또는 동시통역 모드를 구성하고, 의료/법률/비즈니스 등 전문 분야별 자료로 훈련을 시작합니다.
+              </p>
+              <div class="action-row">
+                <button class="btn btn-primary" id="dash-btn-start">
+                  연습 시작하기 <i data-lucide="arrow-right"></i>
+                </button>
+                <button class="btn btn-ghost" id="dash-btn-history">
+                  연습 기록 조회
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column (Weakness & Recommendations) -->
+          <div>
+            <div class="glass-panel weakness-card">
+              <h3 class="weakness-title">
+                <i data-lucide="alert-triangle" style="color: #f43f5e; vertical-align: bottom; margin-right: 6px;"></i> 취약 표현 분석 리포트
+              </h3>
+              <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 12px;">
+                최근 훈련 데이터를 기반으로 도출된 취약 분석입니다.
+              </p>
+              
+              <!-- Badges Container -->
+              <div class="weakness-badge-container" id="dash-weak-badges">
+                <!-- Injected via JS -->
+                <div class="weakness-empty">아직 연습 기록이 없어 분석을 제공할 수 없습니다. 훈련을 완료해 주세요!</div>
+              </div>
+
+              <!-- Recommendations -->
+              <div class="recommendation-panel" id="dash-recommendation-box" style="display: none;">
+                <div class="rec-title">맞춤형 추천 학습</div>
+                <div class="rec-text" id="dash-rec-text">
+                  비즈니스 및 법률 전문 용어 연습이 필요합니다. 아래 맞춤 연습을 시작해보세요!
+                </div>
+                <button class="btn btn-secondary" id="dash-btn-rec-start" style="width: 100%; padding: 8px 16px; font-size: 13px;">
+                  추천 코스로 바로 시작
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. CONFIGURATOR SCREEN -->
+      <section id="screen-config" class="app-screen">
+        <div class="glass-panel">
+          <div class="config-header">
+            <h2>통역 훈련 조건 설정</h2>
+            <p>수행할 통역 방식과 텍스트 난이도를 구성하세요.</p>
+          </div>
+
+          <!-- Mode Selection -->
+          <div class="form-group" style="margin-bottom: 24px;">
+            <label style="font-size: 15px; font-weight: 700; margin-bottom: 12px; display: block;">
+              1. 통역 모드 선택
+            </label>
+            <div class="config-grid">
+              <!-- Consecutive Card -->
+              <div class="config-option-card selected" id="opt-mode-consecutive" data-mode="consecutive">
+                <div class="option-meta">
+                  <div class="option-icon">
+                    <i data-lucide="skip-forward"></i>
+                  </div>
+                  <span class="option-title">순차통역 (Consecutive)</span>
+                </div>
+                <p class="option-desc">원문을 문장 또는 문단 단위로 끝까지 들은 후, 마이크를 켜고 차분하게 통역을 수행합니다. 필기(Note-taking) 훈련에 적합합니다.</p>
+              </div>
+              <!-- Simultaneous Card -->
+              <div class="config-option-card" id="opt-mode-simultaneous" data-mode="simultaneous">
+                <div class="option-meta">
+                  <div class="option-icon">
+                    <i data-lucide="zap"></i>
+                  </div>
+                  <span class="option-title">동시통역 (Simultaneous) <span class="badge-new">PRO</span></span>
+                </div>
+                <p class="option-desc">원문 오디오가 재생되는 동안 실시간으로 소리를 들으며 바로 통역을 녹음합니다. 고도의 순발력과 집중력을 요구합니다.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Selectors Grid -->
+          <div class="form-group">
+            <label style="font-size: 15px; font-weight: 700; margin-bottom: 12px; display: block;">
+              2. 훈련 분야 및 난이도 설정
+            </label>
+            <div class="setup-selectors">
+              <!-- Source Language -->
+              <div class="select-wrapper">
+                <label for="cfg-source-lang">원문 언어 (출발어)</label>
+                <select id="cfg-source-lang" class="form-control">
+                  <option value="en">English (영어)</option>
+                  <option value="ko" selected>Korean (한국어)</option>
+                  <option value="ja">Japanese (일본어)</option>
+                  <option value="zh">Chinese (중국어)</option>
+                </select>
+              </div>
+              <!-- Target Language -->
+              <div class="select-wrapper">
+                <label for="cfg-target-lang">통역 언어 (도착어)</label>
+                <select id="cfg-target-lang" class="form-control">
+                  <option value="en" selected>English (영어)</option>
+                  <option value="ko">Korean (한국어)</option>
+                  <option value="ja">Japanese (일본어)</option>
+                  <option value="zh">Chinese (중국어)</option>
+                </select>
+              </div>
+              <!-- Category -->
+              <div class="select-wrapper">
+                <label for="cfg-category">전문 분야</label>
+                <select id="cfg-category" class="form-control">
+                  <option value="everyday">일상 회화 (Everyday)</option>
+                  <option value="business">비즈니스 (Business)</option>
+                  <option value="medical">의료 (Medical)</option>
+                  <option value="legal">법률 (Legal)</option>
+                  <option value="tourism">관광 (Tourism)</option>
+                </select>
+              </div>
+              <!-- Difficulty -->
+              <div class="select-wrapper">
+                <label for="cfg-level">난이도</label>
+                <select id="cfg-level" class="form-control">
+                  <option value="beginner">초급 (Beginner)</option>
+                  <option value="advanced">고급 (Advanced)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 16px; justify-content: flex-end; margin-top: 16px;">
+            <button class="btn btn-ghost" id="cfg-btn-cancel">취소</button>
+            <button class="btn btn-primary" id="cfg-btn-start">훈련 시작하기</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. PRACTICE ROOM SCREEN -->
+      <section id="screen-practice" class="app-screen">
+        <div class="practice-grid">
+          <!-- Left Column (Source Player) -->
+          <div class="practice-card-left">
+            <div class="glass-panel" style="padding: 16px 20px;">
+              <div class="metadata-pill-box">
+                <span class="meta-pill" id="prac-pill-mode"><i data-lucide="activity"></i> 순차통역</span>
+                <span class="meta-pill" id="prac-pill-category"><i data-lucide="tag"></i> 비즈니스</span>
+                <span class="meta-pill" id="prac-pill-level"><i data-lucide="award"></i> 고급</span>
+                <span class="meta-pill" id="prac-pill-direction"><i data-lucide="arrow-right-left"></i> KO → EN</span>
+              </div>
+              <h2 id="prac-material-title" style="font-size: 18px; margin-bottom: 4px;">지문 제목</h2>
+            </div>
+
+            <!-- Source Panel -->
+            <div class="glass-panel source-panel">
+              <div class="source-title">
+                <i data-lucide="volume-2"></i> 원문 제공
+              </div>
+              
+              <!-- Hidden Overlay for listening stage (Simultaneous or Listening stage of consecutive) -->
+              <div class="source-hidden-overlay" id="source-hidden-box">
+                <div class="audio-listening-indicator" id="listen-bars">
+                  <div class="audio-bar"></div>
+                  <div class="audio-bar"></div>
+                  <div class="audio-bar"></div>
+                  <div class="audio-bar"></div>
+                </div>
+                <h4 style="margin-bottom: 8px;" id="listen-status-title">음성을 경청하는 중...</h4>
+                <p style="font-size: 13px; color: var(--text-secondary); max-width: 280px;" id="listen-status-desc">
+                  동시통역 모드는 음성을 듣는 즉시 마이크에 통역을 발화하여야 합니다.
+                </p>
+                <button class="btn btn-secondary mt-16" id="prac-btn-play-source" style="padding: 8px 16px; font-size: 13px;">
+                  <i data-lucide="play"></i> 원문 청취 시작
+                </button>
+              </div>
+
+              <!-- Source Text Content -->
+              <div class="source-text-display" id="prac-source-text-box">
+                <!-- Text Injected via JS after playback / or during sequence -->
+              </div>
+              
+              <!-- Vocabulary hint box -->
+              <div class="recommendation-panel" style="margin-top: 16px; padding: 12px;" id="prac-hint-container">
+                <div class="rec-title" style="font-size: 12px;"><i data-lucide="info" style="width:14px; height:14px; vertical-align:middle; margin-right:4px;"></i> 통역 힌트</div>
+                <p id="prac-hint-text" style="font-size: 12px; color: var(--text-secondary);">힌트 정보...</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column (Translation / Microphone) -->
+          <div class="input-translation-panel">
+            <div class="glass-panel recorder-container">
+              <div class="mic-button-wrapper">
+                <button class="mic-btn" id="prac-btn-mic" disabled>
+                  <i data-lucide="mic"></i>
+                </button>
+              </div>
+              <div class="waveform-visualization" id="prac-waveform">
+                <div class="wave-bar"></div>
+                <div class="wave-bar"></div>
+                <div class="wave-bar"></div>
+                <div class="wave-bar"></div>
+                <div class="wave-bar"></div>
+                <div class="wave-bar"></div>
+                <div class="wave-bar"></div>
+                <div class="wave-bar"></div>
+                <div class="wave-bar"></div>
+                <div class="wave-bar"></div>
+              </div>
+              <p class="record-status-text mt-16" id="prac-record-status">원문 오디오 재생을 먼저 완료해주세요.</p>
+            </div>
+
+            <!-- Manual Editor Area -->
+            <div class="glass-panel translation-textarea-wrapper">
+              <label for="prac-translation-input">내 통역 답안 (실시간 전사 및 수정 가능)</label>
+              <textarea id="prac-translation-input" class="form-control translation-textarea" 
+                placeholder="마이크 버튼을 눌러 음성으로 답변하시거나, 원문을 들으며 키보드로 통역 답안을 입력할 수 있습니다."></textarea>
+              
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 12px;">
+                <button class="btn btn-ghost" id="prac-btn-quit">
+                  포기 및 종료
+                </button>
+                <button class="btn btn-primary" id="prac-btn-submit" disabled>
+                  <i data-lucide="sparkles"></i> AI 통역 평가 받기
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. AI FEEDBACK SCREEN -->
+      <section id="screen-feedback" class="app-screen">
+        <div class="feedback-grid">
+          <!-- Left Column (Gauges) -->
+          <div>
+            <div class="glass-panel scores-card">
+              <h3 style="font-size: 18px; margin-bottom: 20px; text-align: center;">AI 통역 평가 리포트</h3>
+              
+              <div class="radial-score-gauge">
+                <svg class="gauge-svg">
+                  <defs>
+                    <linearGradient id="scoreGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#fbbf24" />
+                      <stop offset="100%" stop-color="#d97706" />
+                    </linearGradient>
+                  </defs>
+                  <circle class="gauge-track" cx="75" cy="75" r="70" />
+                  <circle class="gauge-fill" cx="75" cy="75" r="70" id="gauge-score-fill" />
+                </svg>
+                <div class="gauge-text">
+                  <span class="gauge-number" id="feed-score-total">0</span>
+                  <span class="gauge-label">종합 점수</span>
+                </div>
+              </div>
+
+              <!-- Score details -->
+              <div class="score-details-list">
+                <div class="score-row">
+                  <span class="score-row-label">의미 정확도 (Accuracy)</span>
+                  <div class="score-row-bar-container">
+                    <div class="score-row-bar" id="bar-score-accuracy"></div>
+                  </div>
+                  <span class="score-row-value" id="val-score-accuracy">0</span>
+                </div>
+                <div class="score-row">
+                  <span class="score-row-label">표현 유창성 (Fluency)</span>
+                  <div class="score-row-bar-container">
+                    <div class="score-row-bar" id="bar-score-fluency"></div>
+                  </div>
+                  <span class="score-row-value" id="val-score-fluency">0</span>
+                </div>
+                <div class="score-row">
+                  <span class="score-row-label">어휘 및 문법 (Grammar)</span>
+                  <div class="score-row-bar-container">
+                    <div class="score-row-bar" id="bar-score-grammar"></div>
+                  </div>
+                  <span class="score-row-value" id="val-score-grammar">0</span>
+                </div>
+                <div class="score-row">
+                  <span class="score-row-label">내용 완결성 (Completeness)</span>
+                  <div class="score-row-bar-container">
+                    <div class="score-row-bar" id="bar-score-completeness"></div>
+                  </div>
+                  <span class="score-row-value" id="val-score-completeness">0</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column (Details) -->
+          <div class="compare-panel">
+            <div class="glass-panel">
+              <h3 class="section-title"><i data-lucide="file-text" style="color: #6366f1;"></i> 원문 및 번역본 대조</h3>
+              
+              <div class="text-blocks-comparison">
+                <div class="comparison-box">
+                  <div class="comparison-label source">출발 원문</div>
+                  <div class="comparison-text" id="feed-text-source">Original script here...</div>
+                </div>
+                <div class="comparison-box">
+                  <div class="comparison-label user">나의 통역 발화</div>
+                  <div class="comparison-text" id="feed-text-user">User translation here...</div>
+                </div>
+                <div class="comparison-box">
+                  <div class="comparison-label ref">모범 통역 답안</div>
+                  <div class="comparison-text" id="feed-text-reference">Reference translation here...</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Keyword match panel -->
+            <div class="glass-panel">
+              <h3 class="section-title"><i data-lucide="check-square" style="color: #10b981;"></i> 주요 용어 포함 여부</h3>
+              <p style="color: var(--text-secondary); font-size: 13px;">통역에 반드시 포함되어야 할 전문 어휘 검출 현황입니다.</p>
+              <div class="keywords-checked-container" id="feed-keyword-tags">
+                <!-- Injected via JS -->
+              </div>
+            </div>
+
+            <!-- AI Critique Panel -->
+            <div class="glass-panel eval-criticism-box">
+              <h3 class="section-title" style="border-bottom:none; margin-bottom:6px;"><i data-lucide="cpu" style="color:#8b5cf6;"></i> AI 종합 분석 피드백</h3>
+              <div class="eval-criticism-text" id="feed-ai-critique">
+                AI 피드백 로딩 중...
+              </div>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 16px; margin-top: 8px;">
+              <button class="btn btn-primary" id="feed-btn-done" style="width: 180px;">
+                평가 저장 및 완료
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. ANALYTICS & HISTORY SCREEN -->
+      <section id="screen-analytics" class="app-screen">
+        <div class="history-layout">
+          <!-- Left (History List) -->
+          <div class="glass-panel history-list-wrapper">
+            <div class="flex-space">
+              <h3 style="font-size: 18px;"><i data-lucide="history" style="color:#06b6d4; vertical-align:middle; margin-right:6px;"></i> 훈련 기록 조회</h3>
+              <button class="btn btn-ghost" id="analytics-btn-back" style="padding: 6px 12px; font-size: 13px;">대시보드로</button>
+            </div>
+            
+            <!-- History scroll list -->
+            <div class="history-scroll-container" id="analytics-history-list">
+              <!-- Injected dynamically via JS -->
+              <div class="weakness-empty">저장된 연습 기록이 존재하지 않습니다. 첫 훈련을 완료해 보세요!</div>
+            </div>
+          </div>
+
+          <!-- Right (Charts & Analyzer) -->
+          <div class="analytics-cards-col">
+            <!-- Summary stats -->
+            <div class="glass-panel">
+              <h3 style="font-size: 18px;"><i data-lucide="trending-up" style="color:#8b5cf6; vertical-align:middle; margin-right:6px;"></i> 성적 추이 분석</h3>
+              <div class="chart-box">
+                <canvas id="chart-performance"></canvas>
+              </div>
+            </div>
+
+            <!-- Category Performance -->
+            <div class="glass-panel">
+              <h3 style="font-size: 18px;"><i data-lucide="pie-chart" style="color:#10b981; vertical-align:middle; margin-right:6px;"></i> 분야별 숙련도 레이더</h3>
+              <div class="chart-box" style="min-height: 280px; display:flex; justify-content:center;">
+                <canvas id="chart-radar" style="max-width: 320px;"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. SETTINGS SCREEN -->
+      <section id="screen-settings" class="app-screen">
+        <div class="glass-panel max-width: 600px; margin: 0 auto;">
+          <div class="flex-space" style="margin-bottom: 24px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding-bottom: 16px;">
+            <h2 style="font-size: 22px;"><i data-lucide="settings" style="color: #6366f1; vertical-align:middle; margin-right:8px;"></i> 플랫폼 설정</h2>
+            <button class="btn btn-ghost" id="settings-btn-back" style="padding: 6px 12px; font-size: 13px;">대시보드로</button>
+          </div>
+
+          <div class="settings-panel-grid">
+            <!-- OpenAI Key Setup -->
+            <div class="form-group">
+              <label for="sett-openai-key">OpenAI API Key (선택 사항)</label>
+              <input type="password" id="sett-openai-key" class="form-control" placeholder="sk-proj-...">
+              <p class="section-desc" style="margin-top: 6px;">
+                자신의 OpenAI API 키를 입력하면 시뮬레이터 대신 실시간 GPT-4o 분석을 기반으로 더욱 정교하고 풍부한 통역 피드백을 받을 수 있습니다. (키는 브라우저 로컬 저장소에 안전하게 저장됩니다.)
+              </p>
+            </div>
+
+            <!-- Speech Synthesis Speech Rate -->
+            <div class="form-group">
+              <label for="sett-speech-rate">원문 듣기 음성 재생 속도</label>
+              <div style="display:flex; align-items:center; gap: 12px;">
+                <input type="range" id="sett-speech-rate" min="0.7" max="1.5" step="0.1" value="1.0" style="flex:1; accent-color: #8b5cf6;">
+                <span id="sett-speech-rate-val" style="font-weight:700; width: 36px; text-align:right;">1.0x</span>
+              </div>
+              <p class="section-desc">지문을 읽어주는 음성(TTS)의 발화 속도를 조절합니다. 고급자는 속도를 높여 훈련할 수 있습니다.</p>
+            </div>
+
+            <!-- Data Wipe actions -->
+            <div class="form-group" style="border-top: 1px solid rgba(255, 255, 255, 0.08); padding-top: 24px; margin-top: 16px;">
+              <label style="color: #f43f5e; font-weight:700;">위험 구역 (Danger Zone)</label>
+              <p class="section-desc">플랫폼 내의 모든 개인 데이터 및 학습 내역을 영구히 초기화합니다.</p>
+              <div style="display: flex; gap: 12px; margin-top: 12px;">
+                <button class="btn btn-ghost" id="sett-btn-clear-history" style="border-color: rgba(244, 63, 94, 0.3); color: #fecdd3;">
+                  훈련 기록만 지우기
+                </button>
+                <button class="btn btn-danger" id="sett-btn-factory-reset">
+                  계정 및 데이터 완전 초기화
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- --- FOOTER --- -->
+    <footer style="text-align: center; padding: 24px; font-size: 13px; color: var(--text-muted); border-top: 1px solid rgba(255, 255, 255, 0.05); background: rgba(7, 6, 20, 0.3);">
+      <p>&copy; 2026 AI Interpretation Academy. All rights reserved. 2026131503 송유진</p>
+    </footer>
+  </div>
+
+  <!-- Load Database and Application Scripts -->
+  <script src="materials.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
